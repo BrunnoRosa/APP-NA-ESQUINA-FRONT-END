@@ -34,7 +34,7 @@ export const coresClaro = {
 };
 
 export const coresEscuro = {
-  primaria: "#FF4D4D",
+  primaria: "#FF3131",
   fundo: "#121212",
   fundoCartaoLogin: "#1E1E1E",
   fundoCartao: "#242424",
@@ -46,8 +46,9 @@ export const coresEscuro = {
   textoAtivo: "#FFFFFF",
   textoRotulo: "#A1A7B0",
   sucesso: "#22C55E",
-  degradeTopo: "#B4690E",
-  degradeBase: "#8A4B08",
+  // Tons exatos de laranja preservados
+  degradeTopo: "#FDAC27",
+  degradeBase: "#FB8701",
   fundoBotaoSecundario: "#2E201C",
   textoLogin: "#F3F4F6",
   textoCampo: "#F9FAFB",
@@ -55,11 +56,11 @@ export const coresEscuro = {
   icone: "#9CA3AF",
   fundoSeletor: "#262626",
   textoSeletorInativo: "#A1A1AA",
-  degradeInicioTopo: "#785A12",
-  degradeInicioBase: "#573D09",
-  textoEndereco: "#E5E7EB",
-  textoSaudacao: "#F3F4F6",
-  laranjaDistancia: "#FFA033",
+  degradeInicioTopo: "#FFEF8D",
+  degradeInicioBase: "#FFBD3E",
+  textoEndereco: "#5A5749",
+  textoSaudacao: "#434242",
+  laranjaDistancia: "#FF8800",
   textoRaio: "#B8BCC2",
   divisor: "#2E2E2E",
   fundoVerMais: "#3B1D1D",
@@ -70,7 +71,8 @@ export const coresEscuro = {
 export const cores = { ...coresClaro };
 
 export const NIVEIS_FONTE = [
+  { id: "pequena", rotulo: "Pequena", fator: 0.85, exemplo: "A-" },
   { id: "normal", rotulo: "Normal", fator: 1.0, exemplo: "A" },
-  { id: "grande", rotulo: "Grande", fator: 1.15, exemplo: "A+" },
-  { id: "extra", rotulo: "Extra", fator: 1.3, exemplo: "A++" },
+  { id: "grande", rotulo: "Grande", fator: 1.22, exemplo: "A+" },
+  { id: "extra", rotulo: "Extra", fator: 1.45, exemplo: "A++" },
 ];
