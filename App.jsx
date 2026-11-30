@@ -121,7 +121,7 @@ function ComercianteTabs() {
 function Routes() {
   const { signed, user, loading } = useAuth();
   const { width } = useWindowDimensions();
-  const { tema, versaoVisual } = useAcessibilidade();
+  const { tema } = useAcessibilidade();
 
   useEffect(() => {
     if (signed && user) {
@@ -176,7 +176,6 @@ function Routes() {
       <StatusBar style={tema === "escuro" ? "light" : "dark"} />
       <NavigationContainer
         ref={navigationRef}
-        key={versaoVisual}
         theme={tema === "escuro" ? DarkTheme : DefaultTheme}
       >
         <Stack.Navigator

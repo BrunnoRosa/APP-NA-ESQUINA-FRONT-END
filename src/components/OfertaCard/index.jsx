@@ -20,7 +20,7 @@ export default function OfertaCard({ produto, onPress, onAdicionar }) {
     >
       <View style={styles.foto}>
         <View style={styles.seloDestaque}>
-          <Ionicons name="flame" size={11} color="#B45309" />
+          <Ionicons name="flame" size={11} color="#FFFFFF" />
           <Text style={styles.seloDestaqueTexto}>Destaque</Text>
         </View>
 

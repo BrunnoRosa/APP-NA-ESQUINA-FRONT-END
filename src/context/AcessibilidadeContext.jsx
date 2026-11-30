@@ -38,7 +38,6 @@ export function AcessibilidadeProvider({ children }) {
     return encontrado ? encontrado.fator : 1.0;
   }, [nivelFonte]);
 
-  // Carrega preferências salvas ao abrir o app
   useEffect(() => {
     async function carregar() {
       try {
