@@ -2,7 +2,7 @@ import React from "react";
 import { Platform, StyleSheet, Text, TextInput } from "react-native";
 import { coresClaro, coresEscuro } from "../theme";
 
-// Mapa de cores fixas usadas nos styles.js atuais -> equivalente no modo escuro
+// Mapa de cores claras -> equivalente escuro (preservando laranjas e vermelho da marca)
 const MAPA_HEX_ESCURO = {
   "#ffffff": "#181818",
   "#fff": "#181818",
@@ -11,6 +11,8 @@ const MAPA_HEX_ESCURO = {
   "#f4f4f4": coresEscuro.fundoCirculo,
   "#f5f5f5": coresEscuro.fundoBusca,
   "#f5f6f9": coresEscuro.fundoSeletor,
+  "#f1f5f9": "#2A2F3A", // pílula "Novo" do LojaCard
+  "#fef3c7": "#3D2E12", // pílula de nota/avaliação do LojaCard
   "#f3f4f3": coresEscuro.bordaCampo,
   "#f3f3f3": coresEscuro.divisor,
   "#e9ecef": "#2E2E2E",
@@ -30,18 +32,60 @@ const MAPA_HEX_ESCURO = {
   "#232447": coresEscuro.textoLogin,
   "#1a1c1e": coresEscuro.textoCampo,
   "#7d7d91": coresEscuro.textoSeletorInativo,
-  "#5a5749": coresEscuro.textoEndereco,
-  "#434242": coresEscuro.textoSaudacao,
   "#717171": coresEscuro.textoRaio,
+  "#64748b": "#CBD5E1", // texto "Novo"
+  "#94a3b8": "#CBD5E1", // estrela "Novo"
+  "#b45309": "#FBBF24", // texto "4.9 (27)"
   "#666666": "#B8BCC2",
   "#495057": "#D1D5DB",
   "#212529": "#E5E7EB",
-  "#ff3131": coresEscuro.primaria,
-  "#fdac27": coresEscuro.degradeTopo,
-  "#fb8701": coresEscuro.degradeBase,
-  "#ffef8d": coresEscuro.degradeInicioTopo,
-  "#ffbd3e": coresEscuro.degradeInicioBase,
   "#d93025": coresEscuro.erro,
+};
+
+// Cores RGB usadas pelo react-native-web nas classes geradas
+const MAPA_RGB_FUNDO_ESCURO = {
+  "rgb(255, 255, 255)": "#161616",
+  "rgba(255, 255, 255, 1)": "#161616",
+  "rgb(255, 252, 247)": "#1E1E1E",
+  "rgb(240, 240, 240)": "#242424",
+  "rgb(244, 244, 244)": "#2A2A2A",
+  "rgb(245, 245, 245)": "#262626",
+  "rgb(245, 246, 249)": "#262626",
+  "rgb(241, 245, 249)": "#2A2F3A", // pílula "Novo"
+  "rgb(254, 243, 199)": "#3D2E12", // pílula "4.9 (27)"
+  "rgb(241, 243, 245)": "#2A2A2A",
+  "rgb(255, 242, 208)": "#3A2E14",
+  "rgb(255, 244, 239)": "#2E201C",
+  "rgb(255, 236, 236)": "#3B1D1D",
+};
+
+const MAPA_RGB_TEXTO_ESCURO = {
+  "rgb(64, 64, 64)": "#F3F4F6",
+  "rgb(35, 36, 71)": "#F3F4F6",
+  "rgb(26, 28, 30)": "#F9FAFB",
+  "rgb(0, 0, 0)": "#FFFFFF",
+  "rgba(0, 0, 0, 1)": "#FFFFFF",
+  "rgb(33, 37, 41)": "#F3F4F6",
+  "rgb(91, 91, 91)": "#B8BCC2",
+  "rgb(108, 114, 120)": "#A1A7B0",
+  "rgb(113, 113, 113)": "#B8BCC2",
+  "rgb(125, 125, 145)": "#A1A1AA",
+  "rgb(100, 116, 139)": "#CBD5E1", // texto "Novo"
+  "rgb(148, 163, 184)": "#CBD5E1", // estrela "Novo"
+  "rgb(180, 83, 9)": "#FBBF24", // texto "4.9 (27)"
+  "rgb(102, 102, 102)": "#B8BCC2",
+  "rgb(73, 80, 87)": "#D1D5DB",
+};
+
+const MAPA_RGB_BORDA_ESCURO = {
+  "rgb(243, 244, 243)": "#333333",
+  "rgb(233, 236, 239)": "#2E2E2E",
+  "rgb(236, 237, 239)": "#2E2E2E",
+  "rgb(220, 220, 220)": "#333333",
+  "rgb(222, 226, 230)": "#383838",
+  "rgb(243, 243, 243)": "#2E2E2E",
+  "rgb(234, 234, 234)": "#333333",
+  "rgb(236, 236, 236)": "#333333",
 };
 
 function traduzirCorParaEscuro(valor) {
@@ -87,9 +131,61 @@ function adaptarObjetoEstilo(estilo, tema, fatorFonte) {
 
 let estadoAtual = { tema: "claro", fatorFonte: 1 };
 let instalado = false;
+let observadorHead = null;
 
 // --- SOLUÇÃO WEB (react-native-web) ---
-// Aplica zoom tipográfico real e filtro inteligente de modo escuro preservando imagens, mapas e fotos
+function gerarRegrasClassesWeb() {
+  const regras = [];
+  if (typeof document === "undefined") return "";
+
+  for (const sheet of Array.from(document.styleSheets)) {
+    if (sheet.ownerNode?.id === "na-esquina-acessibilidade-css") continue;
+    let cssRules;
+    try {
+      cssRules = sheet.cssRules;
+    } catch {
+      continue;
+    }
+    if (!cssRules) continue;
+
+    for (const rule of Array.from(cssRules)) {
+      if (!rule.selectorText || !rule.style) continue;
+
+      const bg = rule.style.backgroundColor?.trim().toLowerCase();
+      if (bg && MAPA_RGB_FUNDO_ESCURO[bg]) {
+        regras.push(
+          `#root ${rule.selectorText} { background-color: ${MAPA_RGB_FUNDO_ESCURO[bg]} !important; }`
+        );
+      }
+
+      const color = rule.style.color?.trim().toLowerCase();
+      if (color && MAPA_RGB_TEXTO_ESCURO[color]) {
+        regras.push(
+          `#root ${rule.selectorText} { color: ${MAPA_RGB_TEXTO_ESCURO[color]} !important; }`
+        );
+      }
+
+      const borderProps = [
+        ["borderColor", "border-color"],
+        ["borderTopColor", "border-top-color"],
+        ["borderBottomColor", "border-bottom-color"],
+        ["borderLeftColor", "border-left-color"],
+        ["borderRightColor", "border-right-color"],
+      ];
+      for (const [jsProp, cssProp] of borderProps) {
+        const bVal = rule.style[jsProp]?.trim().toLowerCase();
+        if (bVal && MAPA_RGB_BORDA_ESCURO[bVal]) {
+          regras.push(
+            `#root ${rule.selectorText} { ${cssProp}: ${MAPA_RGB_BORDA_ESCURO[bVal]} !important; }`
+          );
+        }
+      }
+    }
+  }
+
+  return regras.join("\n");
+}
+
 function aplicarEstilosWeb(tema, fatorFonte) {
   if (Platform.OS !== "web" || typeof document === "undefined") return;
 
@@ -101,46 +197,76 @@ function aplicarEstilosWeb(tema, fatorFonte) {
     document.head.appendChild(styleEl);
   }
 
-  // No react-native-web, os elementos de texto usam a classe .css-text-146c3p1 (ou data-testid / dir)
-  // zoom no texto e inputs escala todas as fontes proporcionalmente sem quebrar o layout flex
   const cssFonte =
     fatorFonte !== 1
       ? `
-      [dir="auto"], input, textarea, select, button span {
+      #root [dir="auto"],
+      #root input,
+      #root textarea,
+      #root select,
+      #root button span {
         zoom: ${fatorFonte} !important;
       }
     `
       : "";
 
-  // Modo escuro no Web: inverte luminância mantendo matiz (hue-rotate) e desinverte imagens/mapas/vídeos/modal de acessibilidade
   const cssTema =
     tema === "escuro"
       ? `
       html, body, #root {
         background-color: #121212 !important;
+        color-scheme: dark;
       }
-      #root {
-        filter: invert(0.91) hue-rotate(180deg) !important;
+
+      ${gerarRegrasClassesWeb()}
+
+      /* Preserva exatamente o vermelho (#FF3131) e o laranja (#FF8800) em textos e ícones */
+      #root [style*="color: rgb(255, 49, 49)"] {
+        color: #FF3131 !important;
       }
-      #root img,
-      #root video,
-      #root canvas,
-      #root iframe,
-      #root .leaflet-container,
-      [data-acessibilidade-ignorar="true"] {
-        filter: invert(1) hue-rotate(180deg) !important;
+      #root [style*="color: rgb(255, 136, 0)"] {
+        color: #FF8800 !important;
+      }
+
+      /* Mantém os degradês laranjas claros com texto escuro legível */
+      #root [style*="linear-gradient"] [dir="auto"] {
+        color: #2B2618 !important;
+      }
+
+      /* Inputs e placeholders visíveis no escuro */
+      #root input,
+      #root textarea {
+        color: #F9FAFB !important;
+      }
+      #root input::placeholder,
+      #root textarea::placeholder {
+        color: #9CA3AF !important;
       }
     `
       : `
       html, body, #root {
         background-color: #FFFFFF !important;
-      }
-      #root {
-        filter: none !important;
+        color-scheme: light;
       }
     `;
 
   styleEl.textContent = `${cssFonte}\n${cssTema}`;
+
+  // Garante que novas classes injetadas pelo react-native-web após navegar recebam o modo escuro
+  if (!observadorHead && document.head) {
+    observadorHead = new MutationObserver((mutations) => {
+      if (estadoAtual.tema !== "escuro") return;
+      const adicionouStyle = mutations.some((m) =>
+        Array.from(m.addedNodes).some(
+          (n) => n.nodeName === "STYLE" && n.id !== STYLE_ID
+        )
+      );
+      if (adicionouStyle) {
+        aplicarEstilosWeb(estadoAtual.tema, estadoAtual.fatorFonte);
+      }
+    });
+    observadorHead.observe(document.head, { childList: true });
+  }
 }
 
 export function instalarInterceptadorAcessibilidade() {
@@ -234,6 +360,9 @@ export function instalarInterceptadorAcessibilidade() {
 export function atualizarEstadoGlobalAcessibilidade(tema, fatorFonte) {
   estadoAtual = { tema, fatorFonte };
   aplicarEstilosWeb(tema, fatorFonte);
+  if (Platform.OS === "web" && typeof requestAnimationFrame !== "undefined") {
+    requestAnimationFrame(() => aplicarEstilosWeb(tema, fatorFonte));
+  }
 }
 
 export function obterPaletaAtual(tema) {

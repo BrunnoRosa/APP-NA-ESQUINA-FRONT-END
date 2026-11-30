@@ -36,7 +36,6 @@ export default function BotaoAcessibilidade() {
 
   return (
     <>
-      {/* Botão flutuante no canto inferior esquerdo (não conflita com BotaoCarrinho na direita) */}
       <TouchableOpacity
         style={[
           styles.botaoFlutuante,
@@ -153,7 +152,7 @@ export default function BotaoAcessibilidade() {
               </TouchableOpacity>
             </View>
 
-            {/* Seção 2: Tamanho das letras (3 níveis) */}
+            {/* Seção 2: Tamanho das letras */}
             <Text style={[styles.secaoLabel, { color: corSubtexto }]}>
               Tamanho das letras
             </Text>
@@ -207,6 +206,7 @@ export default function BotaoAcessibilidade() {
                           styles.nivelChipRotulo,
                           { color: ativo ? "#FFFFFF" : corSubtexto },
                         ]}
+                        numberOfLines={1}
                       >
                         {nivel.rotulo}
                       </Text>
